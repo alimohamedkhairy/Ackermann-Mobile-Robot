@@ -5,6 +5,8 @@
 - **Repository Code & Packages:** Licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 alimohamedkhairy`).
 - **Third-Party Assets (`alonzy_ws/src/alonzy_description`):** URDF/mesh assets are adapted from [benmay100/slambot](https://github.com/benmay100/slambot) (`Copyright 2025 Ben May`), licensed under the [Apache License 2.0](alonzy_ws/src/alonzy_description/LICENSE) and modified for this Ackermann setup.
 
+## Project Overview
+
 Ackermann Mobile Robot project is implemented using ROS2 alongside Nav2, SLAM and OpenCV.
 The primary Hardware Interface is Gazebo which means that the project will require some additional work to be used in real life.
 I managed to make a self-explanatory diagram that explains the sequence of bringup launch file and how different components interact with each others.
