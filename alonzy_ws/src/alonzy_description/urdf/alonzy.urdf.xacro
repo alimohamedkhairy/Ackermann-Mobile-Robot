@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+
+<robot name="alonzy" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:property name="color0" value="1 0.3 0 1"/>
+    <xacro:property name="color1" value="0.2 0.2 0.2 1"/>
+    <xacro:property name="color2" value="0 0.6 0.8 1"/>
+    <xacro:property name="color3" value="0 0.8 0.5 1"/>
+
+    <xacro:include filename="modules/chassis_and_wheels.xacro" />
+    <xacro:include filename="modules/camera.xacro" />
+    <xacro:include filename="modules/lidar.xacro" />
+    <xacro:include filename="modules/imu.xacro" />
+
+    <xacro:include filename="gazebo/gazebo_utilities.xacro" />
+
+</robot>

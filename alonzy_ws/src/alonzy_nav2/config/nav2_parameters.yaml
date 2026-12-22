@@ -1,0 +1,186 @@
+  map_server:
+    ros__parameters:
+      use_sim_time: true
+
+  amcl:
+    ros__parameters:
+      use_sim_time: true
+      set_initial_pose: true
+      initial_pose:
+        x: 6.02
+        y: 2.09
+        z: 0.0
+        yaw: 0.002
+
+  bt_navigator:
+    ros__parameters:
+      use_sim_time: true
+      robot_base_frame: base_footprint
+      odom_topic: "/odometry/filtered" 
+      navigators: 
+        - "navigate_to_pose"
+      navigate_to_pose: 
+        plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+      error_code_names:
+        - compute_path_error_code
+        - follow_path_error_code
+
+  behavior_server:
+    ros__parameters:
+      use_sim_time: true
+      robot_base_frame: base_footprint
+      enable_stamped_cmd_vel: true
+      behavior_plugins:
+        - "backup"
+        - "wait"
+
+      backup:
+        plugin: "nav2_behaviors::BackUp"
+
+      wait:
+        plugin: "nav2_behaviors::Wait"
+
+
+  planner_server:
+    ros__parameters:
+      use_sim_time: true
+      planner_plugins: ["GridBased"]
+
+      GridBased:
+        plugin: "nav2_smac_planner::SmacPlannerHybrid"
+        motion_model_for_search: "REEDS_SHEPP"
+        allow_unknown: false
+        minimum_turning_radius: 0.24
+        cost_penalty: 3.0
+        reverse_penalty: 2.0
+        change_penalty: 0.2
+        non_straight_penalty: 1.2
+
+  global_costmap:
+    global_costmap:
+      ros__parameters:
+        use_sim_time: true
+        robot_base_frame: base_footprint
+        rolling_window: false
+        width: 80
+        height: 80
+        resolution: 0.05
+        plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+        footprint: "[ [0.11, 0.085], [0.11, -0.085], [-0.11, -0.085], [-0.11, 0.085] ]"
+
+        static_layer:
+          plugin: "nav2_costmap_2d::StaticLayer"
+          enabled: true
+          map_topic: "/map"
+
+        obstacle_layer:
+          plugin: "nav2_costmap_2d::ObstacleLayer"
+          enabled: true
+          observation_sources: scan 
+          scan:
+            topic: /scan
+            max_obstacle_height: 2.0
+            clearing: true
+            marking: true
+            data_type: "LaserScan"
+            raytrace_max_range: 3.0
+            raytrace_min_range: 0.0
+            obstacle_max_range: 2.5
+            obstacle_min_range: 0.0
+
+        inflation_layer:
+          plugin: "nav2_costmap_2d::InflationLayer"
+          enabled: true
+          cost_scaling_factor: 3.0
+          inflation_radius: 0.5
+
+  controller_server:
+    ros__parameters:
+      use_sim_time: true
+      enable_stamped_cmd_vel: true
+      controller_frequency: 20.0 
+      progress_checker_plugins: ["progress_checker"]
+      goal_checker_plugins: ["general_goal_checker"]
+      controller_plugins: ["FollowPath"]
+
+      progress_checker:
+        plugin: "nav2_controller::SimpleProgressChecker"
+        required_movement_radius: 0.10
+        movement_time_allowance: 10.0
+        
+      general_goal_checker:
+        stateful: True
+        plugin: "nav2_controller::SimpleGoalChecker"
+        
+      FollowPath:
+        plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+        allow_reversing: true
+        use_rotate_to_heading: false
+        regulated_linear_scaling_min_radius: 0.24
+        regulated_linear_scaling_min_speed: 0.3
+        use_velocity_scaled_lookahead_dist: true
+        use_regulated_linear_velocity_scaling: true
+        min_lookahead_dist: 0.20
+        max_lookahead_dist: 0.75
+        desired_linear_vel: 0.4
+        lookahead_dist: 0.35
+        lookahead_time: 1.1
+        use_collision_detection: true
+
+  local_costmap:
+    local_costmap:
+      ros__parameters:
+        use_sim_time: true
+        robot_base_frame: base_footprint
+        rolling_window: true
+        width: 18
+        height: 18
+        resolution: 0.05
+        plugins: ["obstacle_layer", "inflation_layer"]
+        footprint: "[ [0.11, 0.085], [0.11, -0.085], [-0.11, -0.085], [-0.11, 0.085] ]"
+
+        obstacle_layer:
+          plugin: "nav2_costmap_2d::ObstacleLayer"
+          enabled: true
+          observation_sources: scan 
+          scan:
+            topic: /scan
+            max_obstacle_height: 2.0
+            clearing: true
+            marking: true
+            data_type: "LaserScan"
+            raytrace_max_range: 3.0
+            raytrace_min_range: 0.0
+            obstacle_max_range: 2.5
+            obstacle_min_range: 0.0
+
+        inflation_layer:
+          plugin: "nav2_costmap_2d::InflationLayer"
+          enabled: true
+          cost_scaling_factor: 2.0
+          inflation_radius: 0.35
+
+  velocity_smoother:
+    ros__parameters:
+      use_sim_time: true
+      enable_stamped_cmd_vel: true
+
+  collision_monitor:
+    ros__parameters:
+      use_sim_time: true
+      enable_stamped_cmd_vel: true
+      polygons: [FootprintApproach]
+      FootprintApproach:
+        type: "polygon"
+        action_type: "approach"
+        visualized: true
+        enabled: true
+
+      observation_sources: ["scan"]
+      scan:
+        type: "scan"
+        topic: "/scan"
+        min_height: -0.5
+        max_height: 2.0
+        enabled: true
+    

@@ -1,0 +1,10 @@
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    use_map_saved: true
+    mode: mapping
